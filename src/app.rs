@@ -316,7 +316,7 @@ impl CursorForgeApp {
     fn top_bar(&mut self, ui: &mut egui::Ui) {
         egui::Panel::top("top").show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
-                ui.label(RichText::new("✦ CursorForge").size(18.0).strong());
+                ui.label(RichText::new("CursorForge").size(18.0).strong());
                 ui.separator();
                 ui.label("Pack:");
                 if ui
@@ -330,7 +330,7 @@ impl CursorForgeApp {
                     self.dirty = true;
                 }
                 ui.separator();
-                if ui.button("↻ Emoji Set").clicked() {
+                if ui.button("Reload Emoji Set").clicked() {
                     self.reload_emoji_set();
                 }
                 if ui.button("Pixel Starter").clicked() {
@@ -340,10 +340,10 @@ impl CursorForgeApp {
                     self.dirty = true;
                     self.set_status("Reset to the hand-drawn procedural pixel starter set");
                 }
-                if ui.button("Open…").clicked() {
+                if ui.button("Open...").clicked() {
                     self.open_project_dialog();
                 }
-                if ui.button("Save…").clicked() {
+                if ui.button("Save...").clicked() {
                     self.save_project_dialog();
                 }
                 if ui.button("Export ZIP").clicked() {
@@ -359,9 +359,9 @@ impl CursorForgeApp {
             });
             ui.separator();
             ui.horizontal(|ui| {
-                ui.selectable_value(&mut self.tab, Tab::Design, "1 · Design base set");
-                ui.selectable_value(&mut self.tab, Tab::Adapt, "2 · Adapt & export");
-                ui.selectable_value(&mut self.tab, Tab::Install, "3 · Auto-install");
+                ui.selectable_value(&mut self.tab, Tab::Design, "1. Design base set");
+                ui.selectable_value(&mut self.tab, Tab::Adapt, "2. Adapt & export");
+                ui.selectable_value(&mut self.tab, Tab::Install, "3. Auto-install");
             });
         });
     }
@@ -402,7 +402,7 @@ impl CursorForgeApp {
                                 let label = RichText::new(role.label()).size(12.5);
                                 let resp = ui.selectable_label(selected, label);
                                 if !filled {
-                                    ui.label(RichText::new("·").weak());
+                                    ui.label(RichText::new("-").weak());
                                 }
                                 resp
                             })
@@ -424,7 +424,7 @@ impl CursorForgeApp {
                 for row in Tool::ALL.chunks(2) {
                     ui.horizontal(|ui| {
                         for &tool in row {
-                            let label = format!("{}  {}", tool_icon(tool), tool.label());
+                            let label = tool.label().to_string();
                             if ui
                                 .selectable_value(&mut self.editor.tool, tool, label)
                                 .clicked()
@@ -546,7 +546,7 @@ impl CursorForgeApp {
                 ui.heading(art.role.label());
                 ui.label(
                     RichText::new(format!(
-                        "{}×{}  ·  hotspot ({}, {})  ·  right-click canvas sets hotspot",
+                        "{}x{}  |  hotspot ({}, {})  |  right-click canvas sets hotspot",
                         art.image.width, art.image.height, art.hotspot.0, art.hotspot.1
                     ))
                     .small()
@@ -557,7 +557,7 @@ impl CursorForgeApp {
             // Edit actions
             ui.horizontal_wrapped(|ui| {
                 if ui
-                    .add_enabled(self.editor.can_undo(), egui::Button::new("↶ Undo"))
+                    .add_enabled(self.editor.can_undo(), egui::Button::new("Undo"))
                     .clicked()
                 {
                     if let Some(a) = self.project.cursor_mut(self.active) {
@@ -566,7 +566,7 @@ impl CursorForgeApp {
                     }
                 }
                 if ui
-                    .add_enabled(self.editor.can_redo(), egui::Button::new("↷ Redo"))
+                    .add_enabled(self.editor.can_redo(), egui::Button::new("Redo"))
                     .clicked()
                 {
                     if let Some(a) = self.project.cursor_mut(self.active) {
@@ -620,10 +620,10 @@ impl CursorForgeApp {
                     self.dirty = true;
                 }
                 ui.separator();
-                if ui.button("Import PNG…").clicked() {
+                if ui.button("Import PNG...").clicked() {
                     self.import_png_to_active();
                 }
-                if ui.button("Export PNG…").clicked() {
+                if ui.button("Export PNG...").clicked() {
                     self.export_active_png();
                 }
             });
@@ -758,7 +758,7 @@ impl CursorForgeApp {
     fn adapt_tab(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
         egui::CentralPanel::default().show(ui, |ui| {
-            ui.heading("Adapt once → every platform");
+            ui.heading("Adapt once -> every platform");
             ui.label(
                 "The default 17 base pointers come from your system emoji theme; edit them \
                  pixel by pixel if you like. CursorForge maps them to Xcursor names on Linux, \
@@ -784,7 +784,7 @@ impl CursorForgeApp {
             });
             ui.add_space(6.0);
             ui.horizontal_wrapped(|ui| {
-                if ui.button("📦 Export all platforms (.zip)").clicked() {
+                if ui.button("Export all platforms (.zip)").clicked() {
                     self.export_zip();
                 }
                 if ui.button("Windows folder").clicked() {
@@ -796,7 +796,7 @@ impl CursorForgeApp {
                 if ui.button("macOS .cursor theme").clicked() {
                     self.export_platform(Platform::Macos);
                 }
-                if ui.button("Save project JSON…").clicked() {
+                if ui.button("Save project JSON...").clicked() {
                     self.save_project_dialog();
                 }
             });
@@ -825,7 +825,7 @@ impl CursorForgeApp {
                         ui.label(RichText::new(role.label()).strong());
                         ui.label(
                             RichText::new(format!(
-                                "→ {}  |  Linux: {x11_count} names  |  macOS: {mac_count} IDs",
+                                "-> {}  |  Linux: {x11_count} names  |  macOS: {mac_count} IDs",
                                 role.win_file()
                             ))
                             .small()
@@ -867,10 +867,8 @@ impl CursorForgeApp {
             ui.horizontal_wrapped(|ui| {
                 if ui
                     .add(
-                        egui::Button::new(
-                            RichText::new("⚡ Install & apply now").size(15.0).strong(),
-                        )
-                        .min_size(vec2(190.0, 36.0)),
+                        egui::Button::new(RichText::new("Install & apply now").size(15.0).strong())
+                            .min_size(vec2(190.0, 36.0)),
                     )
                     .clicked()
                 {
@@ -883,10 +881,7 @@ impl CursorForgeApp {
                     }
                 }
                 if ui
-                    .add(
-                        egui::Button::new("↩ Restore previous settings")
-                            .min_size(vec2(190.0, 36.0)),
-                    )
+                    .add(egui::Button::new("Restore previous settings").min_size(vec2(190.0, 36.0)))
                     .clicked()
                 {
                     match install::restore() {
@@ -906,12 +901,13 @@ impl CursorForgeApp {
                 ui.heading("Result");
                 for msg in &report.messages {
                     ui.label(
-                        RichText::new(format!("✓ {msg}")).color(Color32::from_rgb(134, 239, 172)),
+                        RichText::new(format!("OK: {msg}")).color(Color32::from_rgb(134, 239, 172)),
                     );
                 }
                 for warn in &report.warnings {
                     ui.label(
-                        RichText::new(format!("⚠ {warn}")).color(Color32::from_rgb(253, 224, 71)),
+                        RichText::new(format!("NOTE: {warn}"))
+                            .color(Color32::from_rgb(253, 224, 71)),
                     );
                 }
                 ui.label(
@@ -937,19 +933,6 @@ fn make_color_image(image: &PixelImage) -> ColorImage {
         [image.width as usize, image.height as usize],
         &image.rgba_bytes(),
     )
-}
-
-fn tool_icon(tool: Tool) -> &'static str {
-    match tool {
-        Tool::Pencil => "✎",
-        Tool::Eraser => "▱",
-        Tool::Fill => "◧",
-        Tool::Eyedropper => "◉",
-        Tool::Line => "╱",
-        Tool::Rect => "▢",
-        Tool::RectFilled => "■",
-        Tool::Hotspot => "✛",
-    }
 }
 
 impl eframe::App for CursorForgeApp {
